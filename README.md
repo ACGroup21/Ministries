@@ -13,7 +13,7 @@ Prayer resources for presenting and study.
 
 ## Viewing the directory online
 
-The page is a single self-contained file, so it can be published with GitHub Pages: in the repository's **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`. It will then be available at `https://acgroup21.github.io/ministries/`.
+The page is a single self-contained file, so it can be published with GitHub Pages: in the repository's **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`. It will then be available at `https://acgroup21.github.io/Ministries/`.
 
 ## Bible translations
 
