@@ -1,0 +1,8 @@
+{
+  "about": "Master order of prayer points for the scripture directory. Sections appear in this order. Each section lists its prayer points by their number in the PowerPoint deck. A point moved in from another section is written with that section's name, for example \"Bloodline curses 5\". Any point left out is added at the end of its own section.",
+  "sections": [
+    {"section": "Fire prayers", "points": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]},
+    {"section": "Bloodline curses", "points": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40]},
+    {"section": "Generational curses", "points": [1, 2, 3, 4, 5, 6, 7, 8, 9]}
+  ]
+}

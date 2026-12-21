@@ -109,14 +109,25 @@ footer{color:var(--mute);font-size:14px;padding:0 0 40px}
 @media(max-width:600px){.prow{grid-template-columns:44px 40px minmax(0,1fr)}.mvs{grid-column:1/-1;justify-content:flex-end}}
 </style>
 <div class="wrap">
-<div class="ordnote" id="ordnote" hidden><span>Showing your own order of prayer points (saved on this device).</span><button type="button" class="lk" id="ordedit">Change it</button><button type="button" class="lk" id="ordreset">Back to the deck’s order</button></div>
+<div class="ordnote" id="ordnote" hidden><span>Showing your own order of prayer points, saved on this device only. Everyone else sees the master order.</span><button type="button" class="lk" id="ordedit">Change it</button><button type="button" class="lk" id="ordreset">Back to the master order</button><button type="button" class="lk" id="ordmaster2">Make it the master order</button></div>
 <div class="arrbar" id="arrbar" hidden role="region" aria-label="Arrange order">
-<p><b>Arrange order.</b> Drag the ☰ handles, or use the arrow buttons. Use the menu on a prayer point to move it into another section. Changes save on this device as you go.</p>
-<div class="ab"><button type="button" class="abtn" id="aundo" disabled>Undo</button><button type="button" class="abtn" id="areset">Reset to deck order</button><button type="button" class="abtn" id="acopy">Copy order list</button><button type="button" class="abtn pri" id="adone2">Done</button></div>
+<p><b>Arrange order.</b> Drag the ☰ handles, or use the arrow buttons. Use the menu on a prayer point to move it into another section. Changes save on this device as you go. To change the order for everyone, use <b>Make this the master order</b>.</p>
+<div class="ab"><button type="button" class="abtn" id="aundo" disabled>Undo</button><button type="button" class="abtn" id="areset">Reset to master order</button><button type="button" class="abtn" id="amaster">Make this the master order</button><button type="button" class="abtn" id="acopy">Copy order list</button><button type="button" class="abtn pri" id="adone2">Done</button></div>
 </div>
 <p class="sr" id="alive" aria-live="polite" style="position:absolute;left:-9999px"></p>
 </div>
 <main class="wrap" id="list"></main>
+<dialog id="mdlg" aria-labelledby="mtitle" style="border:0;padding:0;border-radius:16px;width:min(680px,calc(100vw - 24px));background:var(--card);color:var(--ink)">
+<div style="padding:18px 20px;display:grid;gap:12px"><h2 id="mtitle" style="font-size:28px">Make this the master order</h2>
+<p style="margin:0;font-size:15px">The master order is kept in your GitHub repository, in <b>data/order.json</b> on the <b>main</b> branch. Everyone who opens the page on GitHub Pages sees it. To change it:</p>
+<ol style="margin:0;padding-left:22px;font-size:15px;display:grid;gap:6px">
+<li><button type="button" class="abtn pri" id="mcopy">Copy the new master order</button> <span id="mcopied" style="color:var(--mute);font-size:14px"></span></li>
+<li><a class="ext" id="medit" href="https://github.com/ACGroup21/Ministries/edit/main/data/order.json" target="_blank" rel="noopener">Open order.json on GitHub <small>· new tab</small> ↗</a> (you need to be signed in to GitHub with edit rights).</li>
+<li>In the GitHub editor, select all the text, paste, then press <b>Commit changes</b>.</li>
+<li>The page updates for everyone within a minute or two. You can also ask Claude to update the master order for you.</li></ol>
+<details><summary style="cursor:pointer;color:var(--mute);font-size:14px">Show the order.json text</summary><textarea id="mtext" readonly rows="10" style="width:100%;margin-top:8px;font:13px/1.45 ui-monospace,Consolas,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></textarea></details>
+<div style="display:flex;justify-content:flex-end"><button type="button" class="abtn" id="mclose">Close</button></div></div>
+</dialog>
 <dialog id="olist" aria-labelledby="otitle" style="border:0;padding:0;border-radius:16px;width:min(640px,calc(100vw - 24px));background:var(--card);color:var(--ink)">
 <div style="padding:18px 20px;display:grid;gap:12px"><h2 id="otitle" style="font-size:28px">Your order</h2><p style="margin:0;font-size:15px;color:var(--mute)">Use this list to rearrange the slides in your PowerPoint to match.</p>
 <textarea id="otext" readonly rows="14" style="width:100%;font:14px/1.5 'Source Sans 3',sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></textarea>
@@ -246,10 +257,26 @@ ORIG.forEach((s,si)=>{s.sh=['Fire prayers','Bloodline curses','Generational curs
 const BYK={};ORIG.forEach(s=>s.items.forEach(i=>BYK[i.k]=i));
 const defOrder=()=>ORIG.map((s,si)=>({s:si,k:s.items.map(i=>i.k)}));
 const okOrder=o=>{try{if(!Array.isArray(o)||o.length!==ORIG.length)return false;const a=o.flatMap(x=>x.k);return a.length===Object.keys(BYK).length&&a.every(k=>BYK[k])&&new Set(a).size===a.length&&new Set(o.map(x=>x.s)).size===o.length&&o.every(x=>ORIG[x.s])}catch(e){return false}};
-let ORDER=defOrder();try{const o=JSON.parse(localStorage.getItem('ppOrder')||'null');if(okOrder(o))ORDER=o}catch(e){}
+const MASTER_EMBED={"about": "Master order of prayer points for the scripture directory. Sections appear in this order. Each section lists its prayer points by their number in the PowerPoint deck. A point moved in from another section is written with that section's name, for example \"Bloodline curses 5\". Any point left out is added at the end of its own section.", "sections": [{"section": "Fire prayers", "points": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]}, {"section": "Bloodline curses", "points": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40]}, {"section": "Generational curses", "points": [1, 2, 3, 4, 5, 6, 7, 8, 9]}]};
+function parseMaster(j){
+  const ix={};ORIG.forEach((s,si)=>{ix[s.sh.toLowerCase()]=si;ix[s.t.toLowerCase()]=si});
+  if(!j||!Array.isArray(j.sections))return null;
+  const used=new Set(),out=[];
+  for(const sec of j.sections){const si=ix[String(sec&&sec.section||'').trim().toLowerCase()];if(si===undefined||out.some(o=>o.s===si))continue;
+    const ks=[];for(const p of(Array.isArray(sec.points)?sec.points:[])){let k=null;
+      if(typeof p==='number')k=si+'-'+p;else{const m=String(p).trim().match(/^(.*?)\s*#?(\d+)$/);if(m){const s2=m[1].trim()?ix[m[1].trim().toLowerCase()]:si;if(s2!==undefined)k=s2+'-'+m[2]}}
+      if(k&&BYK[k]&&!used.has(k)){used.add(k);ks.push(k)}}
+    out.push({s:si,k:ks})}
+  ORIG.forEach((s,si)=>{if(!out.some(o=>o.s===si))out.push({s:si,k:[]})});
+  ORIG.forEach((s,si)=>s.items.forEach(i=>{if(!used.has(i.k))out.find(o=>o.s===si).k.push(i.k)}));
+  return out}
+const toMaster=o=>'{\n  "about": '+JSON.stringify(MASTER_EMBED.about)+',\n  "sections": [\n'+o.map(x=>'    {"section": '+JSON.stringify(ORIG[x.s].sh)+', "points": '+JSON.stringify(x.k.map(k=>{const i=BYK[k];return i.os===x.s?i.n:ORIG[i.os].sh+' '+i.n}))+'}').join(',\n')+'\n  ]\n}\n';
+let MASTER=parseMaster(MASTER_EMBED)||defOrder();
+const loadMine=()=>{try{const o=JSON.parse(localStorage.getItem('ppOrder2')||'null');if(o&&o.base===JSON.stringify(MASTER)&&okOrder(o.order))return o.order}catch(e){}return null};
+let ORDER=loadMine()||MASTER;try{localStorage.removeItem('ppOrder')}catch(e){}
 let D=[];
 function build(){D=ORDER.map(o=>({t:ORIG[o.s].t,sh:ORIG[o.s].sh,os:o.s,items:o.k.map((k,ix)=>{const i=BYK[k];i.p=ix+1;i.moved=!(i.os===o.s&&i.n===ix+1);return i})}))}
-const isCustom=()=>JSON.stringify(ORDER)!==JSON.stringify(defOrder());
+const isCustom=()=>JSON.stringify(ORDER)!==JSON.stringify(MASTER);
 build();
 const norm=r=>r.replace(/[\u2013\u2014]/g,'-');
 let ver='NKJV';try{ver=localStorage.getItem('bgver')||'NKJV'}catch(e){}
@@ -389,7 +416,7 @@ const T=[
  ['#list .sh .links','A whole section','Read all of a section\u2019s verses here, or open them all on Bible Gateway in a new tab.'],
  ['#allbtns','The whole prayer',`Read all ${refs} scriptures here in order, or open every one on Bible Gateway in a new tab in one go.`],
  ['#present','Present','Shows each prayer point full screen. Every slide keeps its verse buttons, an All verses button and a Bible Gateway new-tab button.'],
- ['#arrbtn','Change the order','Tap Arrange order to drag prayer points into a new order, or move them with the arrow buttons \u2013 even into another section. Presentation mode follows your order, and it is saved on this device.'],
+ ['#arrbtn','Change the order','Tap Arrange order to drag prayer points into a new order, or move them with the arrow buttons \u2013 even into another section. Presentation mode follows your order, which is saved on this device. Make this the master order changes it for everyone.'],
  ['#accbtn','Make it easier to read','Enlarge the text, switch on high contrast, an easy-read font or wider spacing. The pop-ups and slides can also read aloud.']];
 const tour=document.getElementById('tour'),tspot=document.getElementById('tspot'),tcard=document.getElementById('tcard');let ti=0,tFocus=null;
 function tplace(){
@@ -419,7 +446,7 @@ addEventListener('keydown',e=>{if(tour.hidden)return;if(e.key==='Escape'){e.prev
 addEventListener('resize',()=>{if(!tour.hidden)tplace()});addEventListener('scroll',()=>{if(!tour.hidden)tplace()},{passive:true});
 addEventListener('hashchange',()=>{if(location.hash==='#tour')tstart()});
 let ARR=false;const hist=[];
-const saveOrder=()=>{try{isCustom()?localStorage.setItem('ppOrder',JSON.stringify(ORDER)):localStorage.removeItem('ppOrder')}catch(e){}};
+const saveOrder=()=>{try{isCustom()?localStorage.setItem('ppOrder2',JSON.stringify({base:JSON.stringify(MASTER),order:ORDER})):localStorage.removeItem('ppOrder2')}catch(e){}};
 function commit(next,focusSel,msg){hist.push(JSON.stringify(ORDER));ORDER=next;saveOrder();build();buildS();drawTabs();draw();document.getElementById('aundo').disabled=!hist.length;
   if(msg)document.getElementById('alive').textContent=msg;if(focusSel){const el=document.querySelector(focusSel);if(el&&!el.disabled)el.focus();else document.querySelector(focusSel.replace(/\]\s.*$/,']'))?.querySelector('.handle')?.focus()}}
 const clone=()=>JSON.parse(JSON.stringify(ORDER));
@@ -438,7 +465,7 @@ function setArr(on){ARR=on;const b=document.getElementById('arrbtn');b.setAttrib
 document.getElementById('arrbtn').addEventListener('click',()=>setArr(!ARR));
 document.getElementById('adone2').addEventListener('click',()=>{setArr(false);document.getElementById('arrbtn').focus()});
 document.getElementById('ordedit').addEventListener('click',()=>setArr(true));
-const resetOrder=()=>commit(defOrder(),null,'Back to the deck\u2019s order.');
+const resetOrder=()=>commit(JSON.parse(JSON.stringify(MASTER)),null,'Back to the master order.');
 document.getElementById('areset').addEventListener('click',resetOrder);
 document.getElementById('ordreset').addEventListener('click',resetOrder);
 document.getElementById('aundo').addEventListener('click',()=>{if(!hist.length)return;ORDER=JSON.parse(hist.pop());saveOrder();build();buildS();drawTabs();draw();document.getElementById('aundo').disabled=!hist.length;document.getElementById('alive').textContent='Undone.'});
@@ -469,12 +496,22 @@ function endDrag(e){if(!drag||(e&&e.pointerId!==drag.id))return;const d=drag;dra
   const next=[...document.querySelectorAll('.alist')].map(x=>({s:+x.dataset.s,k:[...x.querySelectorAll(':scope > .prow')].map(r=>r.dataset.k)}));
   const k=d.row.dataset.k;if(JSON.stringify(next)!==d.start){ORDER=JSON.parse(d.start);commit(next,`.prow[data-k="${k}"] .handle`,'Order updated.')}else draw()}
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+const mdlg=document.getElementById('mdlg');
+const openMaster=()=>{document.getElementById('mtext').value=toMaster(ORDER);document.getElementById('mcopied').textContent='';try{mdlg.showModal()}catch(e){mdlg.setAttribute('open','')}document.getElementById('mcopy').focus()};
+document.getElementById('amaster').addEventListener('click',openMaster);
+document.getElementById('ordmaster2').addEventListener('click',openMaster);
+document.getElementById('mcopy').addEventListener('click',()=>{const t=document.getElementById('mtext'),o=document.getElementById('mcopied');try{navigator.clipboard.writeText(t.value).then(()=>o.textContent='Copied',()=>{t.closest('details').open=true;t.select();o.textContent='Selected \u2013 press Ctrl+C or Cmd+C'})}catch(e){t.closest('details').open=true;t.select()}});
+document.getElementById('mclose').addEventListener('click',()=>mdlg.close());
 const olist=document.getElementById('olist');
 document.getElementById('acopy').addEventListener('click',()=>{document.getElementById('otext').value=D.map(s=>s.t+'\n'+s.items.map(i=>`${i.p}. (deck: ${ORIG[i.os].sh} ${i.n}) ${i.x.split(/\s+/).slice(0,12).join(' ')}\u2026`).join('\n')).join('\n\n');document.getElementById('ocopied').textContent='';try{olist.showModal()}catch(e){olist.setAttribute('open','')}document.getElementById('ocopy').focus()});
 document.getElementById('ocopy').addEventListener('click',()=>{const t=document.getElementById('otext');const done=()=>document.getElementById('ocopied').textContent='Copied';try{navigator.clipboard.writeText(t.value).then(done,()=>{t.select();document.getElementById('ocopied').textContent='Selected \u2013 press Ctrl+C or Cmd+C'})}catch(e){t.select()}});
 document.getElementById('oclose').addEventListener('click',()=>olist.close());
 addEventListener('claude:export',e=>e.detail.setRows('#list',D.flatMap(s=>s.items.map(i=>({Section:s.t,'Prayer point':i.p,'Deck number':ORIG[i.os].sh+' '+i.n,Prayer:i.x,References:i.r.join('; '),'Bible Gateway':url(i.r)})))));
 draw();
+fetch('data/order.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const m=parseMaster(j);if(!m||JSON.stringify(m)===JSON.stringify(MASTER))return;
+  MASTER=m;const mine=loadMine();const had=isCustom();ORDER=mine||JSON.parse(JSON.stringify(MASTER));
+  if(had&&!mine){try{localStorage.removeItem('ppOrder2')}catch(e){}document.getElementById('alive').textContent='The master order has been updated.'}
+  build();buildS();drawTabs();draw()}).catch(()=>{});
 if(location.hash==='#tour')setTimeout(tstart,300);else if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()}
 }
 </script>
