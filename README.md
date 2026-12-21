@@ -6,7 +6,7 @@ Prayer resources for presenting and study.
 
 | Path | What it is |
 |---|---|
-| `index.html` | **Prayer Points scripture directory.** Every prayer point with its Bible references. Tap a reference to read the verse in a pop-up (BSB, KJV, WEB or NIV). Read all the verses for one prayer point, a whole section or the whole prayer at once, on the page or on Bible Gateway in a separate tab. Includes a one-minute guided tour (add `#tour` to the address to open it straight away), full-screen presentation mode, text zoom, high contrast, an easy-read font, wider spacing and read-aloud. Open it in any browser; it needs no server. |
+| `index.html` | **Prayer Points scripture directory.** Every prayer point with its Bible references. Tap a reference to read the verse in a pop-up (BSB, KJV, WEB or NIV). Read all the verses for one prayer point, a whole section or the whole prayer at once, on the page or on Bible Gateway in a separate tab. Use **Arrange order** to drag prayer points into a new order (or move them with arrow buttons, even into another section, and reorder whole sections); presentation mode follows the new order, which is saved in each viewer's own browser. Includes a one-minute guided tour (add `#tour` to the address to open it straight away), full-screen presentation mode, text zoom, high contrast, an easy-read font, wider spacing and read-aloud. Open it in any browser; it needs no server. |
 | `presentations/Prayer Points.pptx` | The Prayer Points PowerPoint deck: 62 prayer points in three sections. |
 | `data/prayer-points.json` | The prayer points and their scripture references, by section. |
 | `data/verses.json` | Verse text for every reference, in the BSB, KJV, WEB and NIV. |
